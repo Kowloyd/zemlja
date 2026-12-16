@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: macOS,   os: macos-14,       generator: "Xcode" }
+          - { name: macOS,   os: macos-15,       generator: "Xcode" }
           - { name: Windows, os: windows-2022,   generator: "Visual Studio 17 2022" }
           - { name: Linux,   os: ubuntu-22.04,   generator: "Ninja" }
     name: ${{ matrix.name }}
