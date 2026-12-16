@@ -1,0 +1,62 @@
+# Builds and tests ZEMLJA on macOS (universal: Apple Silicon + Intel), Windows x64 and Linux x64.
+# A platform counts as supported only when its job here is green.
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS,   os: macos-14,       generator: "Xcode" }
+          - { name: Windows, os: windows-2022,   generator: "Visual Studio 17 2022" }
+          - { name: Linux,   os: ubuntu-22.04,   generator: "Ninja" }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libasound2-dev libjack-jackd2-dev libx11-dev libxrandr-dev \
+            libxinerama-dev libxcursor-dev libxext-dev libfreetype6-dev libfontconfig1-dev xvfb
+
+      - name: Configure
+        run: cmake -S . -B build -G "${{ matrix.generator }}" -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Engine tests
+        run: ctest --test-dir build -C Release -R ZemljaEngineTests --output-on-failure
+
+      - name: Plugin tests (Linux needs a virtual display)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then xvfb-run -a ctest --test-dir build -C Release -R ZemljaPluginTests --output-on-failure
+          else ctest --test-dir build -C Release -R ZemljaPluginTests --output-on-failure; fi
+
+      - name: Validate AU (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R build/Zemlja_artefacts/Release/AU/ZEMLJA.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          auval -v aumu Zmlj Ff13
+
+      - name: Upload plugins
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZEMLJA-${{ matrix.name }}
+          path: |
+            build/Zemlja_artefacts/Release/VST3
+            build/Zemlja_artefacts/Release/AU
+            build/Zemlja_artefacts/Release/Standalone
