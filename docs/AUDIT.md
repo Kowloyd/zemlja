@@ -256,3 +256,16 @@ No DSP code was changed in Step 7.
 11–88 keep −6 dB explicitly; demo and 10-preset tour renders are byte-identical to before.
 16-note INIT peak now −0.6 dBFS, 0/65 presets above 0 dBFS. Proposal B rejected: the
 filter saturation stays as part of ZEMLJA's character.
+
+
+## Step 8 – Cross-platform builds (GitHub Actions, repo Kowloyd/zemlja)
+
+- Linux (ubuntu-22.04, Ninja): build OK, ZemljaEngineTests + ZemljaPluginTests pass.
+- Windows (windows-2022, Visual Studio 17 2022): build OK, both test suites pass.
+- macOS (macos-15-intel, Xcode, universal arm64 + x86_64): build OK, both test suites
+  pass (x86_64), `auval -v aumu Zmlj Ff13` → AU VALIDATION SUCCEEDED.
+- macOS arm64 runner (macos-15): repeatedly not assigned by GitHub (capacity); the
+  Intel job was added so macOS is covered. arm64 slice compiled but not executed yet.
+- macos-14 runner is retired; workflow moved to macos-15.
+- Open: run on Apple Silicon (Mac mini, Logic/auval), DAW host tests, 84 compiler
+  warnings (unused fields, float ==) to clean in Step 9.

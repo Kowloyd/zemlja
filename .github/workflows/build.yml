@@ -53,6 +53,16 @@ jobs:
           killall -9 AudioComponentRegistrar || true
           auval -v aumu Zmlj Ff13
 
+      - name: Check universal binary (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          for b in build/Zemlja_artefacts/Release/AU/ZEMLJA.component/Contents/MacOS/ZEMLJA \
+                   build/Zemlja_artefacts/Release/VST3/ZEMLJA.vst3/Contents/MacOS/ZEMLJA \
+                   build/Zemlja_artefacts/Release/Standalone/ZEMLJA.app/Contents/MacOS/ZEMLJA; do
+            lipo -info "$b"
+            lipo "$b" -verify_arch arm64 x86_64
+          done
+
       - name: Upload plugins
         uses: actions/upload-artifact@v4
         with:

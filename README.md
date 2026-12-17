@@ -67,9 +67,11 @@ Plugin: MIDI learn (right-click any control), full state recall, zoom 50–150 %
 Only platforms whose CI job (`.github/workflows/build.yml`) is green count as supported.
 | Platform | Status |
 |---|---|
-| Linux x64 VST3/Standalone | built + tested |
-| macOS universal AU/VST3/Standalone | not yet built — first build on the Mac mini / CI |
-| Windows x64 VST3/Standalone | not yet built — CI |
+| Linux x64 VST3/Standalone | CI (ubuntu-22.04): built, engine + plugin tests pass |
+| Windows x64 VST3/Standalone | CI (windows-2022, VS 2022): built, engine + plugin tests pass |
+| macOS universal AU/VST3/Standalone | CI (macos-15-intel, Xcode): built for arm64 + x86_64, tests pass on x86_64, `auval` passes |
+| macOS on Apple Silicon (arm64 at run time) | built, not yet run — needs the Apple Silicon CI job or a test in Logic on the Mac mini |
+| Host tests (Logic, Ableton, Bitwig, Reaper, FL) | not yet done |
 
 Developer option: `-DZEMLJA_DEV_TOOLS=1` (compile definition) enables test hooks; never in release builds.
 
